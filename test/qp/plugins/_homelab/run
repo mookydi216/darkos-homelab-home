@@ -1,0 +1,31 @@
+#!/bin/bash
+# the PC page: made-up games. State in test/out/pc
+if [ "${2%%:*}" = pc ]; then
+S=/w/test/out/pc; T="$(printf '\t')"
+g() { # id title appid place source files staged size played here step percent why
+  local id=$1; shift; [ -z "$ONLY" ] || [ "$ONLY" = "$id" ] || return 0; local IFS="$T"; printf '%s\n' "PC$T$id$T$*"; }
+case "$1 $3" in
+"page ") case "$2" in pc:*) ONLY=${2#pc:};; esac; sleep .4
+  [ -f $S.off ] && { printf 'PCNO\tThe Homelab does not answer\n'; exit; }
+  st="" pc=-1 pl=can h=""
+  if [ -f $S.take ]; then n=$(( $(date +%s) - $(cat $S.take) )); if [ $n -lt 3 ]; then st="Unpacking the game"; elif [ $n -lt 8 ]; then st="Copying to this console"; pc=$(( (n-3)*20 )); else pl=here; h=/roms/ports/x.sh; fi; fi
+  printf 'PCOK\t8123456789\t\t%s\t%s\n' "$([ -n "$st" ] && echo steam:3)" "$st"
+  g steam:1 "Mars Gardener" 1 here steam ready 1 412000000 754 /roms/ports/a.sh "" -1 ""
+  g steam:2 "Quiet Orbit" 2 here homelab ready 1 98000000 0 /roms/ports/b.sh "" -1 ""
+  g steam:3 "Castle of Ash" 3 $pl steam ready 0 1210000000 372 "$h" "$st" $pc ""
+  g steam:4 "Deep Signal" 4 can steam ready 0 2100000000 45 "" "" -1 "the port needs the Linux version of the game (the port says: Requires the Linux version from Steam. Copy its data folder into ports/deepsignal/gamedata.)"
+  g steam:5 "Tin Fox and the Very Long Name of a Game" 5 can steam "" 0 0 61 "" "" -1 ""
+  g steam:6 "Rocket Parade" 6 stream steam ready 0 8800000000 1200 "" "" -1 ""
+  g steam:7 "Winter Relay" 7 stream steam "" 0 0 12 "" "" -1 ""
+  g steam:8 "Clockwork Tide" 8 stream steam "" 0 0 0 "" "" -1 ""
+  g pc:kite "Kite Season" 0 stream homelab ready 0 3400000000 0 "" "" -1 ""
+  g steam:9 "Moss Kingdom" 9 stream steam "" 0 0 0 "" "" -1 ""
+  g steam:10 "Lantern Harbor" 10 stream steam "" 0 0 0 "" "" -1 "";;
+"set pictures") mkdir -p $HOME/.cache/homelab-pc; for w in $(echo "$4$QP_VALUE" | tr , ' '); do k=${w%%:*} a=${w##*:}; f=$HOME/.cache/homelab-pc/$k-$a; [ -f /w/test/pcart/$k-$a.jpg ] && cp /w/test/pcart/$k-$a.jpg $f.jpg || touch $f.none; done;;
+"set take") date +%s > $S.take;;
+"set play") printf 'PCOK\n';;
+esac; exit; fi
+echo "homelab $* [$QP_PAGE]" >> /w/test/out/qp.txt
+if [ "$1" = page ] && [ -z "$2" ]; then printf '%b\n' 'A\tapp\tOpen Homelab Retro\t\tThe whole app: games, saves, device' 'H\tServer' 'I\tServer\tOnline\tAt home' 'A\tsync\tSync saves now\tan hour ago' 'H\tDownloads' 'G\tsystems\tGet games from the server' 'G\tfind\tSearch a game' 'H\tPlayed last' 'I\tGrandia\tyesterday'
+elif [ "$1" = page ]; then printf '%b\n' 'TITLE\tSystems' 'G\tsys:psx\tPlayStation\t383' 'G\tsys:gba\tGame Boy Advance\t466'
+else printf '%b\n' 'M\tSyncing. You will find the result under the bell.'; fi

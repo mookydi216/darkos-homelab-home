@@ -1,0 +1,17 @@
+#!/bin/bash
+# The console's own start script runs this in place of its menu, again and again. The classic menu comes instead when it
+# was asked for, or when Homelab Home could not stay open twice in a row. Both only count until the console is switched off:
+# it always starts with Homelab Home.
+here="$(dirname "$(readlink -f "$0")")"; conf="$HOME/.config/homelab-home"; tries=/tmp/homelab-home.tries
+boot="$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)"
+classic() { exec /usr/bin/emulationstation/emulationstation "$@"; }
+[ -e "$conf/classic" ] && { [ "$(cat "$conf/classic")" = "$boot" ] && classic "$@"; rm -f "$conf/classic"; }
+[ -e "$tries" ] && [ "$(sed -n 2p "$tries")" != "$boot" ] && rm -f "$tries"
+count=$(head -n 1 "$tries" 2>/dev/null); [ "${count:-0}" -ge 2 ] && classic "$@"
+start=$SECONDS
+HOMELAB_HOME=1 "$here/bin/emulationstation" "$@"; end=$?
+if [ $end = 0 ] || [ $end = 143 ]; then rm -f "$tries"; exit $end; fi # 143: told to stop
+mkdir -p "$conf"; echo "$(date '+%F %T') closed with $end after $((SECONDS - start)) s" >> "$conf/trouble.txt"
+if [ $((SECONDS - start)) -lt 30 ]; then printf '%s\n' $((${count:-0} + 1)) "$boot" > "$tries"; else rm -f "$tries"; fi
+touch /tmp/es-restart # the start script then runs this again instead of leaving a black screen
+exit $end
