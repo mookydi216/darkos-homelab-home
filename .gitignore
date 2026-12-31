@@ -1,0 +1,6 @@
+out/
+b/
+ccache/
+test/out/
+test/demo/
+__pycache__/

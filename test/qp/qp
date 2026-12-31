@@ -1,0 +1,12 @@
+#!/bin/bash
+# stands in for the quick panel: a few of its real answers
+F=/w/test/out/qp.txt; echo "$* [${QP_VALUE:+typed}]" >> $F
+p() { printf '%b\n' "$@"; }
+case "$1 $2" in
+"page quick/wifi") sleep .3; p 'TITLE\tWi-Fi' 'W\tradio\tWi-Fi\t1\tOff saves battery' 'W\tidle\tOff when not used\t1\tAfter 5 minutes without a connection' 'A\tremote\tRemote services\tOff\tLets the PC in' 'H\tNetworks' 'I\tHome Wi-Fi\tConnected\t5 GHz, strong' 'A\tup:2\tPhone\tSaved' 'K\tnew:Cafe\tCafe\tPassword' 'A\tscan\tLook again';;
+"page quick/bt") p 'TITLE\tBluetooth' 'W\tpower\tBluetooth\t1' 'W\tidle\tOff when not used\t1\tAfter 5 minutes without a connection' 'H\tLast devices' 'A\ton:1\tEarbuds\tConnected' 'A\ton:2\tSpeaker\t' 'A\tscan\tFind new devices';;
+"page quick") p 'H\tBrightness' 'S\tbright\t\t60\tsun' 'H\tAudio' 'S\tvolume\t\t40\tvol' 'C\tout\tSound goes to\t0\tSpeaker,Headphones,Both' 'A\tmute\tMute or unmute';;
+"page set/update") p 'TITLE\tUpdates' 'I\tQuick panel\t24.12.2026\tLooked 2 h ago' 'I\tHomelab Home\t24.12.2026\tLooked 2 h ago' 'A\tlook\tLook for updates' 'W\tautoupdate\tInstall by itself\t1\tLooks on GitHub once a day';;
+"set quick/wifi") p 'B\tConnecting'; sleep 1; p 'M\tConnected' 'R';;
+set*) p 'M\tDone' 'R';;
+esac
